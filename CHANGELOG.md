@@ -70,6 +70,10 @@
   `hostname: command not found` and `host_hostname` in the Benchmark MetaData block was `null`. It
   now reads `uname -n`, which coreutils provides on every host and returns the same name. Test
   results are unchanged
+- **RHEL-10-600110 failed compliant hosts.** It matched each interactive user with
+  `grep $name /etc/shadow`, which also matches longer names, so a compliant user `ad` failed on the
+  system account `adm`. It now compares the account name exactly with `awk` and fails any
+  interactive account over 180 days or with no limit set
 
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
