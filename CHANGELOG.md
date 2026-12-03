@@ -91,6 +91,15 @@
   `AUDIT_BIN` to `/usr/local/bin/syver` and requires 0.16.0, so goss 0.4.8 or 0.5.0 now fails the
   version check. A full run gives the same result for every test under syver 0.16.0 as under goss
   0.4.8. The README requirement and links name syver
+- **`run_audit.sh` reported no hostname on a host without the `hostname` command.** It read the
+  name with `hostname`, which minimal images such as UBI do not ship, so the run printed
+  `hostname: command not found` and `host_hostname` in the Benchmark MetaData block was `null`. It
+  now reads `uname -n`, which coreutils provides on every host and returns the same name. Test
+  results are unchanged
+- **RHEL-10-600110 failed compliant hosts.** It matched each interactive user with
+  `grep $name /etc/shadow`, which also matches longer names, so a compliant user `ad` failed on the
+  system account `adm`. It now compares the account name exactly with `awk` and fails any
+  interactive account over 60 days or with no limit set
 
 ## RHEL10 STIG v1r2 - 2026 August - Company name updated to Quantum Sky
 
