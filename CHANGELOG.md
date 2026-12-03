@@ -65,6 +65,11 @@
   `AUDIT_BIN` to `/usr/local/bin/syver` and requires 0.16.0, so goss 0.4.8 or 0.5.0 now fails the
   version check. A full run gives the same result for every test under syver 0.16.0 as under goss
   0.4.8. The README requirement and links name syver
+- **`run_audit.sh` reported no hostname on a host without the `hostname` command.** It read the
+  name with `hostname`, which minimal images such as UBI do not ship, so the run printed
+  `hostname: command not found` and `host_hostname` in the Benchmark MetaData block was `null`. It
+  now reads `uname -n`, which coreutils provides on every host and returns the same name. Test
+  results are unchanged
 
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
