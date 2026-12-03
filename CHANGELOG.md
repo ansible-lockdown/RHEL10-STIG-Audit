@@ -20,6 +20,60 @@
 - **RHEL-10-700680 could not find a `shosts.equiv` file.** It searched `-name "*.shosts.equiv"`,
   which cannot match a file named `shosts.equiv`, so the test passed with the file present. It now
   runs the check text's `find / -name shosts.equiv`
+- **RHEL-10-300010 and RHEL-10-300090 now test what the check text says.** 300010 matched
+  `update-crypto-policies --show` against `/^FIPS/`, so a subpolicy such as `FIPS:OSPP` passed; it
+  now requires exactly `FIPS` and adds the check text's `hash` and `min_rsa_size` checks. 300090
+  ran `update-crypto-policies --check && echo PASS` and passed on `PASS` alone; it now requires the
+  check text's message and every file in `/etc/crypto-policies/back-ends/` to link to its namesake
+  under `/usr/share/crypto-policies/FIPS/`. The check text's listing names `javasystem.config` and
+  `openssl.config`, which Rocky Linux 10.2 does not create, so each back-end present is checked
+  rather than that list. `nss.config` may be a regular file, as in the check text example, or a
+  link to the FIPS `nss.txt`, which is what `update-crypto-policies --set FIPS` writes there
+- **RHEL-10-001050 passed `gpgcheck=2` and failed a host with one repository file.** It counted
+  `gpgcheck` lines set to `0`, `false` or `no`, and expected `grep -c` to print a file name, which
+  it does not when there is one file. It now lists each `gpgcheck` key whose value is not `1`,
+  `true` or `yes`, the values the check text accepts
+- **Two tests never ran.** RHEL-10-600450 opened with `exec:` and RHEL-10-701170 with `command::`,
+  so the audit binary found no test in either file. Both now open with `command:`. RHEL-10-701170
+  also misspelled its `exec` key and expected a file name prefix and single spaces; it now requires
+  `* hard core 0` however the columns are spaced, fails any `hard` or `-` core limit above 0, and
+  reports not applicable when `kernel.core_pattern` is `|/bin/false`, as the check text allows
+  when RHEL-10-701090 disables kernel dumps
+- **RHEL-10-600730 passed every host.** The `exec` was in double quotes, so the shell expanded
+  `$6` to an empty string and `grep -v ":$6$"` removed every line that ended in a colon, as a standard
+  shadow entry does. An MD5 or SHA-256 hash passed. The test now reads the first two fields,
+  skips `!` and `*` hashes as the check text does, and matches `:$6$` as a fixed string (#25)
+- **RHEL-10-600750 passed with `crypt_style` missing or commented out.** The `exec` printed
+  `libuser-not-installed` whenever the `grep` found nothing, not only when libuser was absent. The
+  test passed that output as not applicable. It now prints `crypt_style-not-set` when libuser is
+  installed and no `crypt_style` line exists, and the test fails on that output (#26)
+- **RHEL-10-400335 tested the wrong files.** It looked for group- or world-writable dotfiles under
+  `/home`, but the control covers the `systemd-tmpfiles` overrides for the root initialization
+  files. A host with no override, or with one at `644`, passed. The test now reads
+  `/etc/tmpfiles.d/*.conf` and fails if no active `/usr/share/rootfiles/` line exists, or if any
+  such line sets a mode other than `600` (#27)
+- **RHEL-10-700720 errored on every host.** Its negative pattern used a `(?!` lookahead, which
+  the Go regular expression engine does not support. With `rhel10stig_gui` enabled, the test
+  failed whatever `/etc/gdm/custom.conf` held. Both patterns are now anchored and written without
+  lookahead, so `AutomaticLoginEnable=false` passes and any other value, or no line, fails (#28)
+- **RHEL-10-701230 failed every host.** Its `exec` passed the `(?i)` flag to `grep -E`, which
+  has no inline flags, so the command matched nothing and a compliant host failed. The test now
+  lists every active `certificate_verification` line in `sssd.conf` and `conf.d/*.conf`. It passes
+  when at least one line exists and every line is `ocsp_dgst=sha512` (#29)
+- **The audit binary is now syver, minimum 0.16.0.** Syver is the signed, regularly updated
+  continuation of the krameff goss fork and reads this content unchanged. `run_audit.sh` defaults
+  `AUDIT_BIN` to `/usr/local/bin/syver` and requires 0.16.0, so goss 0.4.8 or 0.5.0 now fails the
+  version check. A full run gives the same result for every test under syver 0.16.0 as under goss
+  0.4.8. The README requirement and links name syver
+- **`run_audit.sh` reported no hostname on a host without the `hostname` command.** It read the
+  name with `hostname`, which minimal images such as UBI do not ship, so the run printed
+  `hostname: command not found` and `host_hostname` in the Benchmark MetaData block was `null`. It
+  now reads `uname -n`, which coreutils provides on every host and returns the same name. Test
+  results are unchanged
+- **RHEL-10-600110 failed compliant hosts.** It matched each interactive user with
+  `grep $name /etc/shadow`, which also matches longer names, so a compliant user `ad` failed on the
+  system account `adm`. It now compares the account name exactly with `awk` and fails any
+  interactive account over 180 days or with no limit set
 
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
@@ -132,6 +186,25 @@ removed, 435 controls in total, and no severity changed, so nothing moved betwee
   (RHEL-10-000510 is CAT I, RHEL-10-700420 is CAT II), and fills in CCI and SRG references the stale
   blocks were missing. Verified by rendering and running the full suite before and after: 974 tests
   and 144 failures either way, with no `exec`, `stdout` or `exit-status` line changed
+- **RHEL-10-300010 and RHEL-10-300090 now test what the check text says.** 300010 matched
+  `update-crypto-policies --show` against `/^FIPS/`, so a subpolicy such as `FIPS:OSPP` passed; it
+  now requires exactly `FIPS` and adds the check text's `hash` and `min_rsa_size` checks. 300090
+  ran `update-crypto-policies --check && echo PASS` and passed on `PASS` alone; it now requires the
+  check text's message and every file in `/etc/crypto-policies/back-ends/` to link to its namesake
+  under `/usr/share/crypto-policies/FIPS/`. The check text's listing names `javasystem.config` and
+  `openssl.config`, which Rocky Linux 10.2 does not create, so each back-end present is checked
+  rather than that list. `nss.config` may be a regular file, as in the check text example, or a
+  link to the FIPS `nss.txt`, which is what `update-crypto-policies --set FIPS` writes there
+- **RHEL-10-001050 failed a compliant repository and passed a disabled one.** It counted any line
+  matching `gpgcheck.*=0`, so `repo_gpgcheck=0` failed it while `gpgcheck = 0`, `gpgcheck=False`
+  and `gpgcheck=2` passed. It now lists each `gpgcheck` key whose value is not `1`, which is what
+  the V1R2 check text's `grep -w gpgcheck` reads and requires
+- **Two tests never ran.** RHEL-10-600450 opened with `exec:` and RHEL-10-701170 with `command::`,
+  so the audit binary found no test in either file. Both now open with `command:`. RHEL-10-701170
+  also misspelled its `exec` key and expected a file name prefix and single spaces; it now requires
+  `* hard core 0` however the columns are spaced, fails any `hard` or `-` core limit above 0, and
+  reports not applicable when `kernel.core_pattern` is `|/bin/false`, as the check text allows
+  when RHEL-10-701090 disables kernel dumps
 
 ## RHEL10 STIG v1r2 - 2026 August - Company name updated to Quantum Sky
 
