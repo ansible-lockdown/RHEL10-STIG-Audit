@@ -6,7 +6,7 @@ command:
   60days_max_passwd_lifetime:
     title: "RHEL-10-600110 | RHEL 10 must, for user account passwords, have a 180-day maximum password lifetime restriction"
     timeout: {{ .Vars.timeout_ms }}
-    exec: "INT_UID=`awk -F: '$3 >= 1000 { print $1 }' /etc/passwd | grep -v nobody`; for name in $INT_UID; do grep $name /etc/shadow | awk -F: '$5 > 180 || $5 <= 0 {print $1}'; done"
+    exec: "INT_UID=`awk -F: '$3 >= 1000 { print $1 }' /etc/passwd | grep -v nobody`; for name in $INT_UID; do awk -F: -v n=$name '$1 == n && ($5 > 180 || $5 <= 0) {print $1}' /etc/shadow; done"
     exit-status:
       or:
       - 0
