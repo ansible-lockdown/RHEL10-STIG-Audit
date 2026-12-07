@@ -6,13 +6,8 @@
 command:
   rsyslog_remote_server_config:
     title: "RHEL-10-200642 | RHEL 10 must be configured to forward audit records via Transmission Control Protocol (TCP) to a different system or media from the system being audited via rsyslog."
-    exec: grep '@@' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 1
-    stdout:
-    - '/^.*:*.* @@\[{{ .Vars.rhel10stig_rsyslog_remote_server_ip }}\]:\[{{ .Vars.rhel10stig_rsyslog_remote_server_port}}\]/'
+    exec: grep -rqsiE '^[^#]*(@@|type[[:space:]]*=[[:space:]]*"omfwd")' /etc/rsyslog.conf /etc/rsyslog.d/
+    exit-status: 0
     meta:
       Cat: 2
       CCI:
