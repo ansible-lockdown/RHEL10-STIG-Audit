@@ -83,6 +83,15 @@
   all seven forwarding fixtures; the new one passes them and fails the five without TCP forwarding
   (none, commented legacy line, commented action, UDP only, `@@` only in a comment)
 
+- **The GPG check tests read only unindented lines and missed repositories with no `gpgcheck`.**
+  RHEL-10-001030 and RHEL-10-001040 matched `gpgcheck` and `localpkg_gpgcheck` only at the start of
+  a line, so an indented `gpgcheck=0` above an enabled line passed. RHEL-10-001050 looked only at
+  lines that set `gpgcheck`, so a repository section with no `gpgcheck` line, or only a commented
+  one, passed, where the check text calls a missing option a finding. The tests now read every
+  active line at any indentation, accept `1`, `true` or `yes` in any case, fail on any other value,
+  and fail a repository section that does not set `gpgcheck`. Under syver 0.16.0 on Rocky 9 the new
+  tests were right on all 12 fixtures; the old ones were wrong on three
+
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
 Aligned to DISA RHEL 10 STIG Version 1, Release 3 (30 September 2026). Two rules added, one
