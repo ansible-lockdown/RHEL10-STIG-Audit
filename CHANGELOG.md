@@ -74,6 +74,23 @@
   `grep $name /etc/shadow`, which also matches longer names, so a compliant user `ad` failed on the
   system account `adm`. It now compares the account name exactly with `awk` and fails any
   interactive account over 180 days or with no limit set
+- **RHEL-10-200642 failed on every host that forwards its logs.** The test grepped only for `@@`
+  and required the server and port inside literal brackets, `@@[10.10.10.10]:[9999]`, which is the
+  placeholder in DISA's fix text rather than a configuration rsyslog accepts, so a real legacy line
+  failed and a RainerScript `omfwd` action was never looked at. It now follows the check text: it
+  passes when an uncommented legacy `@@` line or a `type="omfwd"` action is present in
+  `/etc/rsyslog.conf` or `/etc/rsyslog.d/`. Under syver 0.16.0 on Rocky 10, the old test failed
+  all seven forwarding fixtures; the new one passes them and fails the five without TCP forwarding
+  (none, commented legacy line, commented action, UDP only, `@@` only in a comment)
+
+- **The GPG check tests read only unindented lines and missed repositories with no `gpgcheck`.**
+  RHEL-10-001030 and RHEL-10-001040 matched `gpgcheck` and `localpkg_gpgcheck` only at the start of
+  a line, so an indented `gpgcheck=0` above an enabled line passed. RHEL-10-001050 looked only at
+  lines that set `gpgcheck`, so a repository section with no `gpgcheck` line, or only a commented
+  one, passed, where the check text calls a missing option a finding. The tests now read every
+  active line at any indentation, accept `1`, `true` or `yes` in any case, fail on any other value,
+  and fail a repository section that does not set `gpgcheck`. Under syver 0.16.0 on Rocky 9 the new
+  tests were right on all 12 fixtures; the old ones were wrong on three
 
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
