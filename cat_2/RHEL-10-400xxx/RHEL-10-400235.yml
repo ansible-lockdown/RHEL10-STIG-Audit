@@ -5,10 +5,13 @@
 command:
   local_init_files_perms:
     title: "RHEL-10-400235 | RHEL 10 must enforce mode 0740 or less permissive for local initialization files."
-    exec: find /home/ -name "\.*" -type f -perm /g+wx,o+wx
+    exec: |
+      out=$(find /home -maxdepth 2 -type f -name ".*" -perm /7037 -exec stat -c "%n %a" {} +) || { echo "find failed"; exit 2; }
+      echo "files=$(printf '%s' "$out" | grep -c .)"
+      printf '%s\n' "$out"
     exit-status: 0
     stdout:
-    - '!/^.*/'
+    - '/^files=0$/'
     meta:
       Cat: 2
       CCI:

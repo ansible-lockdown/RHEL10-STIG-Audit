@@ -5,13 +5,13 @@
 command:
   mounts_missing_nodev:
     title: "RHEL-10-700200 | RHEL 10 must prevent special devices on nonroot local partitions."
-    exec: mount | grep '^/dev\S* on /\S' | grep 'nodev' | awk -F " " '{print "MountPoint - " $3 "\tnodev mount option missing"}'
-    exit-status:
-      or:
-      - 0
-      - 1
+    exec: |
+      out=$(mount | grep '^/dev\S* on /\S' | grep --invert-match 'nodev')
+      echo "mounts=$(printf '%s' "$out" | grep -c .)"
+      printf '%s\n' "$out"
+    exit-status: 0
     stdout:
-    - '/MountPoint.*/'
+    - '/^mounts=0$/'
     meta:
       Cat: 2
       CCI:

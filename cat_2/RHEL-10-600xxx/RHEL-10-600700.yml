@@ -3,12 +3,13 @@
 {{ if .Vars.rhel10stig_cat2 }}
   {{ if .Vars.rhel10stig_600700 }}
 file:
-  password-auth_rounds:
+  system-auth_pam_unix_rounds:
     title: "RHEL-10-600700 | RHEL 10 must be configured to use a sufficient number of hashing rounds for the shadow password suite."
     exists: true
-    path: /etc/pam.d/password-auth
+    path: /etc/pam.d/system-auth
     contents:
-    - '/^password\s+(sufficient|required|requisite)\s+pam_unix.so.*rounds=([1-9][0-9]{3,}).*$/'
+    - '/^\s*password\s+(sufficient|required|requisite)\s+pam_unix\.so\s.*\brounds=([1-9][0-9]{5,})\b/'
+    - '!/^\s*password\s+(sufficient|required|requisite)\s+pam_unix\.so\s.*\brounds=[0-9]{1,5}\b/'
     meta:
       Cat: 2
       CCI:
