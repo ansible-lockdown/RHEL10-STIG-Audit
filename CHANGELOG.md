@@ -118,6 +118,52 @@
   any other value, and fail a repository section that does not set `gpgcheck`. Under syver 0.16.0 on
   Rocky 9 the new tests were right on all 12 fixtures; the old ones were wrong on three
 
+- **The audit rule tests for privileged commands failed on RHEL 10 whichever rule form was loaded.** The 28 tests from
+  RHEL-10-500320 to RHEL-10-500650 required `-F arch=b32` or `-F arch=b64` in the rules file, and
+  their `auditctl -l` check required `-S execve`, which RHEL 10 prints as `-S execve,execveat`. The
+  fix text gives one rule without `-F arch`, which `auditctl -l` prints with `-S all`. Both
+  checks now accept either form. RHEL-10-500690 required `-F dir=/etc/sudoers.d/` in the rules
+  file and in the `auditctl -l` output, and now also accepts `-F path=/etc/sudoers.d`, the form the
+  DISA SCAP content checks. Under syver 0.16.0 on a hardened Rocky 10.3 host all 29 failed before
+  and pass now. Matched against that host's rules and `auditctl -l` output, each new pattern also
+  passes the older `-F arch` form and fails once its own rule is removed
+
+- **RHEL-10-600270 could never fail.** Its awk program closed its own quotes, so awk exited with a
+  syntax error and empty output, which the test read as a pass. It now lists root and the accounts
+  at or above `UID_MIN` with a minimum password age below 1, and fails if awk itself fails. Under
+  syver 0.16.0 on Rocky 10 the new test was right on all 8 fixtures; the old one was wrong on 4
+  (#40)
+
+- **RHEL-10-400235 missed initialization files that other users can read.** It looked only for
+  group or other write and execute, so a 0644 or setuid dotfile passed. It now finds any bit beyond
+  0740 in files directly under each home directory, as the check text does. Under syver 0.16.0 on
+  Rocky 10 the new test was right on all 9 fixtures; the old one was wrong on 4 (#41)
+
+- **RHEL-10-600700 tested the wrong PAM file and too few rounds.** It read `password-auth`, which
+  RHEL-10-600720 covers, and accepted 1000 rounds. It now requires `rounds=` of 100000 or more on
+  the `pam_unix.so` password line of `system-auth`, under its own resource name. Under syver 0.16.0
+  on Rocky 10 the new test was right on all 6 fixtures; the old one was wrong on 5 (#42)
+
+- **RHEL-10-700860 checked FireWire instead of Bluetooth.** It now requires `install bluetooth
+  /bin/false` (or `/bin/true`) and `blacklist bluetooth` on active lines in `/etc/modprobe.conf` or
+  `/etc/modprobe.d/`. Under syver 0.16.0 on Rocky 10 the new test was right on all 6 fixtures; the
+  old one was wrong on 2 (#43)
+
+- **RHEL-10-700990 could never fail.** It removed every kernel line containing `vsyscall=none` and
+  then asserted that none remained. It now counts the kernels `grubby` lists and fails if any lacks
+  `vsyscall=none`, if there are none, or if `GRUB_CMDLINE_LINUX` does not set it. Under syver
+  0.16.0 on Rocky 10 the new test was right on all 6 fixtures; the old one was wrong on 4 (#44)
+
+- **RHEL-10-700200 reported mounts that had `nodev`.** It now lists nonroot partitions without
+  `nodev` and fails on any. Under syver 0.16.0 on Rocky 10 the new test was right on all 4
+  fixtures; the old one was wrong on 3 (#45)
+
+- **RHEL-10-700610 passed with `PermitEmptyPasswords` set nowhere.** It read only `sshd -T`, where
+  `no` is the OpenSSH default, and its resource was named after `login.defs`. It now requires
+  `sshd -T` to report `no` and an active `PermitEmptyPasswords no` line in `sshd_config` or a
+  drop-in. Under syver 0.16.0 on Rocky 10 the new test was right on all 6 fixtures; the old one was
+  wrong on 2 (#46)
+
 ## RHEL10 STIG v1r2 - 2026 August - Company name updated to Quantum Sky
 
 - the parent company name changed from Tyto Athene to Quantum Sky. Renamed in `LICENSE`, the only place this repository carries it

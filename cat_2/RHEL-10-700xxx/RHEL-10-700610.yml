@@ -3,15 +3,17 @@
 {{ if .Vars.rhel10stig_cat2 }}
   {{ if .Vars.rhel10stig_700610 }}
 command:
-  login_defs_encrypt:
+  sshd_permitemptypasswords:
     title: "RHEL-10-700610 | RHEL 10 must be configured so that SSHD does not allow blank passwords."
-    exec: sshd -T | grep -i permitemptypasswords
-    exit-status:
-      or:
-      - 0
-      - 1
+    exec: |
+      runtime=$(sshd -T 2>/dev/null | awk 'tolower($1) == "permitemptypasswords" {print tolower($2)}')
+      explicit=$(grep -ihsE '^\s*permitemptypasswords\s+no\s*$' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf | grep -c .)
+      echo "runtime=${runtime:-none}"
+      echo "explicit_no=${explicit}"
+    exit-status: 0
     stdout:
-    - '/(?i)^PermitEmptyPasswords no/'
+    - '/^runtime=no$/'
+    - '/^explicit_no=[1-9][0-9]*$/'
     meta:
       Cat: 2
       CCI:
