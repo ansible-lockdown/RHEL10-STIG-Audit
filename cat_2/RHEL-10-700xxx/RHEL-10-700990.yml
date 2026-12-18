@@ -5,13 +5,14 @@
 command:
   live_grub_vsyscall:
     title: "RHEL-10-700990 | RHEL 10 must disable virtual system calls."
-    exec: grubby --info=ALL | grep args | grep -v 'vsyscall=none'
-    exit-status:
-      or:
-      - 0
-      - 1
+    exec: |
+      out=$(grubby --info=ALL) || { echo "grubby failed"; exit 2; }
+      echo "kernels=$(printf '%s\n' "$out" | grep -c '^args=')"
+      echo "missing=$(printf '%s\n' "$out" | grep '^args=' | grep -vc 'vsyscall=none')"
+    exit-status: 0
     stdout:
-    - '!/.*vsyscall=none/'
+    - '/^kernels=[1-9][0-9]*$/'
+    - '/^missing=0$/'
     meta:
       Cat: 2
       CCI:
@@ -28,7 +29,8 @@ file:
     path: /etc/default/grub
     exists: true
     contents:
-    - '!/^GRUB_CMDLINE_LINUX=".*vsyscall=(emulate|native)/'
+    - '/^GRUB_CMDLINE_LINUX="[^"]*\bvsyscall=none\b/'
+    - '!/^GRUB_CMDLINE_LINUX="[^"]*\bvsyscall=(emulate|native|xonly)\b/'
     meta:
       Cat: 2
       CCI:

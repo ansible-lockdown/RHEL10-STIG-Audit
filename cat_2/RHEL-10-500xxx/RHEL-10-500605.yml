@@ -12,7 +12,7 @@ command:
       - 1
       - 2
     stdout:
-    - '/^.*:-a always,exit -F arch=(b32|b64) -F path=/usr/sbin/useradd -F perm=x -F auid>=1000 -F auid!=unset -k .*/'
+    - '/^.*:-a always,exit (-F arch=(b32|b64) )?-F path=/usr/sbin/useradd -F perm=x -F auid>=1000 -F auid!=unset -k .*/'
     meta:
       Cat: 2
       CCI:
@@ -37,7 +37,7 @@ command:
       - 0
       - 1
     stdout:
-    - '/^-a always,exit -F arch=(b32|b64) -S execve -F path=/usr/sbin/useradd -F perm=x -F auid>=1000 -F auid!=-1 -F key=.*/'
+    - '/^-a always,exit (-F arch=(b32|b64) -S execve(,execveat)?|-S all) -F path=/usr/sbin/useradd -F perm=x -F auid>=1000 -F auid!=-1 -F key=.*/'
     meta:
       Cat: 2
       CCI:
