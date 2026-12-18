@@ -12,8 +12,8 @@ command:
       - 1
       - 2
     stdout:
-    - '/^.*:-a always,exit -F arch=b32 -F dir=/etc/sudoers.d/ -F perm=wa -F key=.*/'
-    - '/^.*:-a always,exit -F arch=b64 -F dir=/etc/sudoers.d/ -F perm=wa -F key=.*/'
+    - '/^.*:-a always,exit -F arch=b32 -F (path|dir)=/etc/sudoers\.d/? -F perm=wa -F key=.*/'
+    - '/^.*:-a always,exit -F arch=b64 -F (path|dir)=/etc/sudoers\.d/? -F perm=wa -F key=.*/'
     meta:
       Cat: 2
       CCI:
@@ -60,8 +60,8 @@ command:
       - 0
       - 1
     stdout:
-    - '/^-a always,exit -F arch=b32 -S .*,.* -F dir=/etc/sudoers.d/ -F perm=wa -F key=.*/'
-    - '/^-a always,exit -F arch=b64 -S .*,.* -F dir=/etc/sudoers.d/ -F perm=wa -F key=.*/'
+    - '/^-a always,exit -F arch=b32 -S .*,.* -F (path|dir)=/etc/sudoers\.d/? -F perm=wa -F key=.*/'
+    - '/^-a always,exit -F arch=b64 -S .*,.* -F (path|dir)=/etc/sudoers\.d/? -F perm=wa -F key=.*/'
     meta:
       Cat: 2
       CCI:

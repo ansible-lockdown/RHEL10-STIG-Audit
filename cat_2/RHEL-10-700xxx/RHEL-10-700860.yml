@@ -3,17 +3,17 @@
 {{ if .Vars.rhel10stig_cat2 }}
   {{ if .Vars.rhel10stig_700860 }}
 command:
-  firewire_blacklist:
+  bluetooth_disabled:
     title: "RHEL-10-700860 | RHEL 10 must disable Bluetooth."
-    exec: grep -r firewire-core /etc/modprobe.conf /etc/modprobe.d/*
+    exec: grep -rhs bluetooth /etc/modprobe.conf /etc/modprobe.d/
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '/.*:install firewire-core \/bin\/(false|true)/'
-    - '/.*:blacklist firewire-core/'
+    - '/^\s*install\s+bluetooth\s+\/bin\/(false|true)\s*$/'
+    - '/^\s*blacklist\s+bluetooth\s*$/'
     meta:
       Cat: 2
       CCI:
