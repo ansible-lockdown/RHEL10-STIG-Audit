@@ -153,7 +153,6 @@
   gave the expected result each time; the old ones failed RHEL-10-600405 and RHEL-10-600485 on the
   compliant layout, failed four controls on stricter values, and passed with no `ucredit`
 
-
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
 Aligned to DISA RHEL 10 STIG Version 1, Release 3 (30 September 2026). Two rules added, one
