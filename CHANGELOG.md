@@ -179,7 +179,6 @@
   gave the expected result each time; the old ones failed RHEL-10-600405 and RHEL-10-600485 on the
   compliant layout, failed four controls on stricter values, and passed with no `ucredit`
 
-
 ## RHEL10 STIG v1r2 - 2026 August - Company name updated to Quantum Sky
 
 - the parent company name changed from Tyto Athene to Quantum Sky. Renamed in `LICENSE`, the only place this repository carries it
