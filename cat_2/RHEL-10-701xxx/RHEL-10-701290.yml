@@ -6,14 +6,15 @@
 command:
   sssd_cached_creds:
     title: "RHEL-10-701290 | RHEL 10 must prohibit the use of cached authenticators after one day."
-    exec: grep -E '^(?i)offline_credentials_expiration\s*=\s*1$' /etc/sssd/sssd.conf /etc/sssd/conf.d/*.conf
+    exec: grep -irs offline_credentials_expiration /etc/sssd/sssd.conf /etc/sssd/conf.d/
     exit-status:
       or:
       - 0
       - 1
+      - 2
     stdout:
-    - '/(?i)^.*:offline_credentials_expiration\s*=\s*1$/'
-    - '!/(?i)^.*:offline_credentials_expiration\s*=\s*[^1]/'
+    - '/(?i)^[^:]+:\s*offline_credentials_expiration\s*=\s*1\s*$/'
+    - '!/(?i)^[^:]+:\s*offline_credentials_expiration\s*=\s*([02-9]|1[0-9])/'
     meta:
       Cat: 2
       CCI:
