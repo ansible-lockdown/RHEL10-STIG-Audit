@@ -3,16 +3,16 @@
 {{ if .Vars.rhel10stig_cat2 }}
   {{ if .Vars.rhel10stig_600250 }}
 command:
-  pwquality_dcredit:
+  pwquality_ucredit:
     title: "RHEL-10-600250 | RHEL 10 must enforce password complexity by requiring that at least one uppercase character be used."
-    exec: grep dcredit /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
+    exec: grep ucredit /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
     exit-status:
       or:
       - 0
       - 2
     stdout:
-    - '/^.*:dcredit\s*=\s*-1/'
-    - '!/^.*:dcredit\s*=\s*\d/'
+    - '/^.*:ucredit\s*=\s*-[1-9][0-9]*\s*$/'
+    - '!/^.*:ucredit\s*=\s*\d/'
     meta:
       Cat: 2
       CCI:

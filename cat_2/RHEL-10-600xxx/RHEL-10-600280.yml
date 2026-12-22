@@ -12,7 +12,7 @@ command:
       - 2
     stdout:
     - '/^.*:maxclassrepeat\s*=\s*[1-4]$/'
-    - '!/^.*:maxclassrepeat\s*=\s*(0|[5-9])\d*/'
+    - '!/^.*:maxclassrepeat\s*=\s*(0|[5-9]|[1-9][0-9]+)\s*$/'
     meta:
       Cat: 2
       CCI:
