@@ -6,14 +6,15 @@
 command:
   cert_auth_sssd:
     title: "RHEL-10-701220 | RHEL 10 must enable certificate-based smart card authentication."
-    exec: grep -E '^(?i)pam_cert_auth\s*=\s*True$' /etc/sssd/sssd.conf /etc/sssd/conf.d/*.conf
+    exec: grep -irs pam_cert_auth /etc/sssd/sssd.conf /etc/sssd/conf.d/
     exit-status:
       or:
       - 0
       - 1
+      - 2
     stdout:
-    - '/(?i)^.*:pam_cert_auth\s*=\s*True$/'
-    - '!/(?i)^.*:pam_cert_auth\s*=\s*false$/'
+    - '/(?i)^[^:]+:\s*pam_cert_auth\s*=\s*true\s*$/'
+    - '!/(?i)^[^:]+:\s*pam_cert_auth\s*=\s*false/'
     meta:
       Cat: 2
       CCI:
