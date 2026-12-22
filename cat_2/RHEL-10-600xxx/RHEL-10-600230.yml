@@ -11,7 +11,7 @@ command:
       - 0
       - 2
     stdout:
-    - '/^.*:ocredit\s*=\s*-1/'
+    - '/^.*:ocredit\s*=\s*-[1-9][0-9]*\s*$/'
     - '!/^.*:ocredit\s*=\s*\d/'
     meta:
       Cat: 2

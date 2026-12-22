@@ -3,7 +3,7 @@
 {{ if .Vars.rhel10stig_cat2 }}
   {{ if .Vars.rhel10stig_600310 }}
 command:
-  pwquality_ucredit:
+  pwquality_dcredit:
     title: "RHEL-10-600310 | RHEL 10 must enforce password complexity by requiring that at least one numeric character be used."
     exec: grep dcredit /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
     exit-status:
@@ -11,8 +11,8 @@ command:
       - 0
       - 2
     stdout:
-    - '/^.*:dcredit\s*=\s*-1/'
-    - '!/^.*:dcredit\s*=\s*0/'
+    - '/^.*:dcredit\s*=\s*-[1-9][0-9]*\s*$/'
+    - '!/^.*:dcredit\s*=\s*\d/'
     meta:
       Cat: 2
       CCI:

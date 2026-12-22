@@ -138,6 +138,21 @@
   drop-in. Under syver 0.16.0 on Rocky 10 the new test was right on all 6 fixtures; the old one was
   wrong on 2 (#46)
 
+- **The password quality tests failed a compliant layout and stricter values, and RHEL-10-600250
+  tested the wrong setting.** RHEL-10-600405 and RHEL-10-600485 accepted only grep exit 0 or 1,
+  so they failed whenever `/etc/security/pwquality.conf.d` held no `.conf` file and grep exited 2;
+  they now also accept 2, as the other ten do. RHEL-10-600250 checked `dcredit`, which
+  RHEL-10-600310 covers, instead of `ucredit`, and the two tests' resource names were swapped.
+  The credit tests accepted only `-1`, `minlen` only 15, 16 or 20 to 39, and `difok` only 8 to 39,
+  and the `difok` "must not" pattern matched the first digit of 12, so a stricter value failed;
+  they now accept any stricter value. The "must not" patterns for `maxrepeat`, `maxclassrepeat` and
+  `retry` now catch two-digit values, and the `maxrepeat` one, which never matched grep's
+  file-name prefix, now does. Under syver 0.16.0 on Rocky 10, across five layouts (every setting
+  in `pwquality.conf` with an empty `pwquality.conf.d`, stricter values, a weaker main-file value
+  over a compliant `pwquality.conf.d` file, two-digit weak values, no `ucredit`), the new tests
+  gave the expected result each time; the old ones failed RHEL-10-600405 and RHEL-10-600485 on the
+  compliant layout, failed four controls on stricter values, and passed with no `ucredit`
+
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
 Aligned to DISA RHEL 10 STIG Version 1, Release 3 (30 September 2026). Two rules added, one
