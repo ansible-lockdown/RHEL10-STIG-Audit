@@ -6,15 +6,13 @@ command:
   home_umask_077:
     title: "RHEL-10-400310 | RHEL 10 must set the umask value to 077 for all local interactive user accounts."
     timeout: {{ .Vars.timeout_ms }}
-    exec: find /home -maxdepth 2 -type f -name ".[^.]*" -exec grep -iH -d skip --exclude=.bash_history umask {} \;
+    exec: find /home -maxdepth 2 -type f -name ".[^.]*" -exec grep -iHE -d skip --exclude=.bash_history '^[[:space:]]*umask[[:space:]]' {} \; | grep -viE ':[[:space:]]*umask[[:space:]]+0*[0-7]?77([[:space:]]|;|$)'
     exit-status:
       or:
       - 0
       - 1
     stdout:
-      or:
-      - '/(?i)umask\s*077/'
-      - ''
+    - '!/./'
     meta:
       Cat: 2
       CCI:

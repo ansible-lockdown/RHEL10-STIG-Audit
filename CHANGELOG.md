@@ -153,6 +153,21 @@
   gave the expected result each time; the old ones failed RHEL-10-600405 and RHEL-10-600485 on the
   compliant layout, failed four controls on stricter values, and passed with no `ucredit`
 
+- **Five tests could not tell a compliant host from a non-compliant one.** RHEL-10-200643 put
+  spaces around each `|` in its grep, so `module(load="imudp")` and `input(...)` lines never
+  matched, and its "must not" pattern ran on `file:line` output, so it passed with listeners
+  active; it now lists uncommented lines holding any of the check text's six keywords and expects
+  none. RHEL-10-400310 failed any host with an active `umask` line, `umask 077` included; it now
+  fails only a value whose group and other digits are not both 7. RHEL-10-701190 ran only the
+  `/proc/cpuinfo` half of the check; it now also runs the check text's `grubby --info=ALL`
+  command and fails on `noexec`. RHEL-10-701220 and RHEL-10-701290 used `grep -E '^(?i)...'`,
+  which GNU grep rejects, so they never passed; they now run the check text's `grep -irs` and
+  match the value on each line. Under syver 0.16.0, in Rocky 10 containers and on a Rocky 10.3
+  host with each state planted, the new tests passed the compliant states and failed the
+  non-compliant ones; the old ones passed an active `imudp` listener and a `noexec` kernel
+  argument, and failed `pam_cert_auth = True`, `offline_credentials_expiration = 1` and
+  `umask 077`
+
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
 Aligned to DISA RHEL 10 STIG Version 1, Release 3 (30 September 2026). Two rules added, one
