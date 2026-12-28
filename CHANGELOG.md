@@ -168,6 +168,13 @@
   argument, and failed `pam_cert_auth = True`, `offline_credentials_expiration = 1` and
   `umask 077`
 
+- **RHEL-10-300070 failed every host without libreswan, and missed an include in `/etc/ipsec.d`.** The
+  check text makes the control not applicable when the IPsec service is not installed, and greps
+  both `/etc/ipsec.conf` and `/etc/ipsec.d/*.conf`. The test required `/etc/ipsec.conf` to exist
+  and read only that file. It now passes when libreswan is not installed or when either location
+  includes `/etc/crypto-policies/back-ends/libreswan.config`, and still fails when libreswan is
+  installed without the include
+
 ## RHEL10 STIG v1.3.0 - 2026 October - V1R2 -> V1R3 benchmark alignment
 
 Aligned to DISA RHEL 10 STIG Version 1, Release 3 (30 September 2026). Two rules added, one
